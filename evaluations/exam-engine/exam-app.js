@@ -178,7 +178,7 @@
     return `<section class="card"><h2 class="sub">${esc(t.label)} <small>(${fmt(t.points)} ${t.points === 1 ? 'punt' : 'punten'})</small></h2><div class="trace-layout"><div class="algorithm">${t.blocks ? algorithmHtml(t.blocks) : codeBlock(t.code)}</div>
       <div><fieldset><legend>Kies de passende figuur</legend><div class="figure-options">${t.options.map(o => `<label class="figure-option"><input type="radio" name="tc-${t.id}" data-a="${t.id}.choice" value="${o.id}" ${a.choice === o.id ? 'checked' : ''}><span>Optie ${o.id}</span><canvas data-figure="${t.id}:${o.id}" width="360" height="250" role="img" aria-label="Optie ${o.id}"></canvas></label>`).join('')}</div></fieldset>
       <label>${esc(t.countPrompt || 'Hoeveel lijnstukken worden er getekend?')}<input data-a="${t.id}.count" inputmode="numeric" value="${esc(a.count)}" maxlength="10"></label>
-      ${t.why ? textarea(t.id + '.why', a.why || '', `${t.why.prompt} (${fmt(t.why.points)} punten)`, { rows: 3 }) : ''}</div></div></section>`;
+      ${t.why ? textarea(t.id + '.why', a.why || '', `${t.why.prompt} (${fmt(t.why.points)} ${t.why.points === 1 ? 'punt' : 'punten'})`, { rows: 3 }) : ''}</div></div></section>`;
   }).join('');
   R['trace-draw'] = q => {
     const idx = activeTab[q.id] || 0, t = q.tasks[idx];
@@ -197,7 +197,7 @@
       : a.mode === 'blocks' ? `<div id="host-${t.id}" class="blockly-host" role="group" aria-label="Blokkeneditor ${esc(t.label)}"></div>` : '<p class="field-note">Kies eerst blokken of JavaScript.</p>';
     return tabs(q, x => mazeSource(x.id).trim() ? (state.answers[x.id].lastRun === 'reached' ? 'Doel bereikt bij laatste test' : 'Ingevuld') : 'Nog leeg')
       + `<section class="card"><h2 class="sub">${esc(t.label)} <small>(${t.bonus ? '+' + fmt(t.points) + ' bonuspunt' : fmt(t.points) + ' punten'})</small></h2>
-      <ul class="requirements">${t.requirements.map(r => `<li>${esc(r)}</li>`).join('')}</ul>${modePicker(t.id, a.mode)}
+      ${t.requirements.length ? `<ul class="requirements">${t.requirements.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}${modePicker(t.id, a.mode)}
       <div class="editor-layout"><div class="editor-card">${editor}
         ${a.mode ? `<div class="button-row"><button type="button" class="primary" data-run="${t.id}">▶ Voer uit</button><button type="button" data-reset="${t.id}">↺ Terug naar start</button></div>` : ''}
         <p id="status-${t.id}" class="runtime-status" role="status" aria-live="polite"></p></div>

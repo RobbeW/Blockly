@@ -9,7 +9,7 @@
  * © 2026 Robbe Wulgaert · AI in de Klas */
 (() => {
   'use strict';
-  const LAUNCH_HOLD = 1140, LAUNCH_LEAVE = 240, LOADER_MS = 450, REVEAL_MS = 300;
+  const LAUNCH_HOLD = 1400, LAUNCH_LEAVE = 240, LOADER_MS = 450, REVEAL_MS = 300;
   const $ = id => document.getElementById(id);
   const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = (tag, className, text) => { const n = document.createElement(tag); if (className) n.className = className; if (text) n.textContent = text; return n; };
@@ -19,7 +19,7 @@
     if (document.hidden || !document.body) return;
     const caption = ($('gate-title')?.textContent || document.title || '').trim();
     const mark = el('div', 'aik-launch__mark'); mark.setAttribute('aria-hidden', 'true');
-    mark.append(el('i'), el('i'), el('i'), el('b'));
+    ['top', 'spine', 'foot', 'a', 'b', 'dot'].forEach(part => mark.append(el('span', 'aik-blk-' + part)));
     const content = el('div', 'aik-launch__content');
     content.append(mark, el('p', 'aik-launch__title', 'Blockly in de Klas'));
     if (caption) content.append(el('p', 'aik-launch__caption', caption));
