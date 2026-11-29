@@ -203,13 +203,13 @@
       turtle: { x: 0, y: 0, heading: 90, pen: true, color: '#5200ff' } };
   }
 
-  function mount(host, { workspace = null, readOnly = false, onChange } = {}) {
+  function mount(host, { workspace = null, readOnly = false, onChange, media = '../../../../assessment/vendor/blockly/media/' } = {}) {
     validate(workspace);
     const Blockly = root.Blockly;
     install(Blockly);
     const editor = Blockly.inject(host, {
       readOnly, toolbox: readOnly ? undefined : toolbox, sounds: false, trashcan: !readOnly,
-      media: '../../../../assessment/vendor/blockly/media/',
+      media,
       move: { scrollbars: true, drag: true, wheel: true },
       zoom: { controls: true, startScale: 0.8, minScale: 0.45, maxScale: 1.5 },
       renderer: 'zelos', comments: false,

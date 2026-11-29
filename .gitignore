@@ -17,6 +17,8 @@
 /evaluations/**/*.md
 /evaluations/**/manifest.json
 /evaluations/catalog.json
+# Real exams (Word, digital, build scripts) stay offline until after the exam.
+/evaluations/exam/
 /Vakantiecursus/
 /media/
 /syllabus/brand_motion_notes.md
