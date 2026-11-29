@@ -1,30 +1,17 @@
 /* Brand motion for the evaluation pages (Maze, Turtle, practice exam, digital exam).
- * Patterns from brand_motion.md: launch, loading state, reveal, sliding indicator.
+ * Patterns from brand_motion.md: loading state, reveal, sliding indicator.
  * Reduced motion keeps the timing and uses fades only. © 2026 Robbe Wulgaert · AI in de Klas */
 :root{--motion-fast:150ms;--motion-medium:260ms;--motion-slow:520ms;--ease-standard:cubic-bezier(.2,0,0,1);--ease-out:cubic-bezier(.22,1,.36,1)}
 
-/* Launch */
-.is-launching{overflow:hidden}
-.aik-launch{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:1.5rem;color:#fff;background:radial-gradient(ellipse at 50% 33%,rgba(61,255,208,.16),transparent 64%),var(--brand,#5200ff);transition:opacity 240ms var(--ease-standard)}
-.aik-launch.is-leaving{opacity:0}
-.aik-launch__content{display:grid;justify-items:center;gap:.5rem;text-align:center}
-/* Launch mark from the Blockly context: a green loop block opens and two action blocks snap into it. */
-.aik-launch__mark{position:relative;width:7rem;height:7rem;margin-bottom:.75rem;border:1px solid rgba(255,255,255,.28);border-radius:1.45rem;background:var(--brand-dark,#3700b3)}
-.aik-launch__mark span{position:absolute;display:block;border-radius:5px}
-.aik-blk-top{left:15%;top:15%;width:62%;height:17%;background:#59b35a;transform-origin:left center;animation:aik-grow-x 360ms 120ms var(--ease-out) both}
-.aik-blk-spine{left:15%;top:22%;width:15%;height:58%;background:#59b35a;border-radius:0 0 0 5px!important;transform-origin:top center;animation:aik-grow-y 300ms 260ms var(--ease-out) both}
-.aik-blk-foot{left:15%;top:71%;width:34%;height:12%;background:#59b35a;transform-origin:left center;animation:aik-grow-x 260ms 420ms var(--ease-out) both}
-.aik-blk-a,.aik-blk-b{left:33%;width:52%;height:15%;background:#4c97ff;box-shadow:inset 0 2px 0 rgba(255,255,255,.28)}
-.aik-blk-a{top:36%;animation:aik-snap 420ms 560ms cubic-bezier(.34,1.56,.64,1) both}
-.aik-blk-b{top:53%;animation:aik-snap 420ms 700ms cubic-bezier(.34,1.56,.64,1) both}
-.aik-blk-dot{right:9%;top:9%;width:.65rem;height:.65rem;border-radius:50%!important;background:var(--mint,#3dffd0);animation:aik-dot 420ms 900ms var(--ease-out) both}
-.aik-launch__title,.aik-launch__caption{margin:0;animation:aik-rise var(--motion-slow) 340ms var(--ease-out) both}
-.aik-launch__title{font-size:clamp(1.85rem,6vw,2.6rem);font-weight:750;line-height:1.15}
-.aik-launch__caption{color:var(--mint,#3dffd0);font-size:1.125rem;font-weight:600;animation-delay:460ms}
+/* The launch screen lives in common/launch.css. */
+
+/* Skip link, added by motion.js: jumps to whichever main region is visible (start screen or question). */
+.aik-skip{position:absolute;left:-999px;top:12px;z-index:900;border-radius:10px;background:var(--brand,#5200ff);color:#fff;padding:10px 14px;font-weight:800;text-decoration:none}
+.aik-skip:focus{left:12px}
 
 /* Loading state over the question panel */
 .question-panel{position:relative}
-.aik-loader{position:absolute;inset:0;z-index:20;display:grid;align-content:start;gap:.85rem;padding:30px;background:var(--bg,#f8f7f3);pointer-events:auto}
+.aik-loader{position:absolute;inset:0;z-index:20;display:grid;align-content:start;gap:.85rem;padding:30px;background:var(--bg,#f8f7f3);pointer-events:none}
 .aik-loader__line{display:flex;align-items:center;gap:.65rem;margin:0;color:var(--muted,#625b70);font-weight:650}
 .aik-loader__dots{display:inline-flex;gap:4px}
 .aik-loader__dots i{width:7px;height:7px;border-radius:50%;background:var(--brand,#5200ff);animation:aik-dot-pulse 900ms var(--ease-standard) infinite}
@@ -43,12 +30,9 @@
 .aik-nav{position:relative}
 .aik-nav .nav-button{position:relative;z-index:1}
 .aik-nav .nav-button[aria-current=step],.aik-nav .nav-button[aria-current=step]:hover{background:transparent;border-color:transparent}
-.aik-nav-indicator{position:absolute;left:0;top:0;z-index:0;border-radius:10px;background:var(--brand,#5200ff);pointer-events:none;transition:transform var(--motion-medium) var(--ease-standard),width var(--motion-medium) var(--ease-standard),height var(--motion-medium) var(--ease-standard)}
+.aik-nav .nav-button:hover{transform:none}
+.aik-nav-indicator{position:absolute;left:0;top:0;z-index:0;border-radius:10px;background:var(--brand,#5200ff);pointer-events:none;transform-origin:0 0;transition:transform var(--motion-medium) var(--ease-standard)}
 
-@keyframes aik-grow-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes aik-grow-y{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-@keyframes aik-snap{from{opacity:0;transform:translateX(70%)}60%{opacity:1}to{opacity:1;transform:translateX(0)}}
-@keyframes aik-dot{0%{transform:scale(0);opacity:0}70%{transform:scale(1.28);opacity:1}100%{transform:scale(1);opacity:1}}
 @keyframes aik-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @keyframes aik-dot-pulse{0%,100%{transform:scale(.6);opacity:.52}50%{transform:scale(1);opacity:1}}
 @keyframes aik-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
@@ -57,18 +41,8 @@
 
 @media(max-width:760px){.aik-loader{padding:20px 15px}.aik-skeleton--block{height:7rem}}
 
-/* Reduced motion: same timing, fades only. !important overrides the blanket rule in chapter2.css for these elements only. */
+/* Reduced motion: same timing, fades only. */
 @media(prefers-reduced-motion:reduce){
-  .aik-launch{transition:opacity 240ms var(--ease-standard)!important}
-  .aik-launch__mark span{animation-name:aik-fade!important;animation-timing-function:var(--ease-out)!important;animation-fill-mode:both!important}
-  .aik-blk-top{animation-duration:360ms!important;animation-delay:120ms!important}
-  .aik-blk-spine{animation-duration:300ms!important;animation-delay:260ms!important}
-  .aik-blk-foot{animation-duration:260ms!important;animation-delay:420ms!important}
-  .aik-blk-a{animation-duration:420ms!important;animation-delay:560ms!important}
-  .aik-blk-b{animation-duration:420ms!important;animation-delay:700ms!important}
-  .aik-blk-dot{animation-duration:420ms!important;animation-delay:900ms!important}
-  .aik-launch__title{animation:aik-fade var(--motion-slow) 340ms var(--ease-out) both!important}
-  .aik-launch__caption{animation:aik-fade var(--motion-slow) 460ms var(--ease-out) both!important}
   .aik-loader__dots i{animation:aik-pulse 900ms var(--ease-standard) infinite!important}
   .aik-loader__dots i:nth-child(2){animation-delay:120ms!important}
   .aik-loader__dots i:nth-child(3){animation-delay:240ms!important}

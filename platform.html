@@ -11,6 +11,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Blockly in de Klas - Leerplatform</title>
+  <link rel="stylesheet" href="common/launch.css?v=20261129-launch3">
+  <script src="common/launch.js?v=20261129-launch3" data-lang="auto" data-caption-nl="Leeromgeving · Maze en Turtle" data-caption-en="Learning environment · Maze and Turtle"></script>
   <meta name="description" content="Blockly in de Klas leerplatform voor Maze, Turtle, blokken, code en computationeel denken." />
   <meta name="author" content="Robbe Wulgaert, AI in de Klas, robbewulgaert.be" />
   <meta name="copyright" content="Copyright (c) 2026 Robbe Wulgaert" />
@@ -61,8 +63,7 @@
     .progress-chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:999px;padding:7px 11px;background:rgba(82,0,255,.05);font-size:12px;font-weight:800;color:var(--ink)}
     .progress-dot{width:8px;height:8px;border-radius:50%;background:var(--brand-aqua);box-shadow:0 0 0 4px rgba(61,255,208,.14)}
     .tour-start-button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(82,0,255,.18);border-radius:999px;background:#fff;color:var(--brand-purple);font:inherit;font-size:13px;font-weight:900;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:0 10px 26px rgba(26,34,76,.06);transition:transform var(--motion-fast) var(--ease-standard),box-shadow var(--motion-fast) var(--ease-standard),border-color var(--motion-fast) var(--ease-standard),background var(--motion-fast) var(--ease-standard),color var(--motion-fast) var(--ease-standard)}
-    .tour-start-button:hover,.tour-start-button:focus-visible{border-color:rgba(82,0,255,.45);background:#fff;color:#3700B3;box-shadow:0 14px 30px rgba(82,0,255,.14);transform:translateY(-1px);outline:none}
-    .tour-start-button:focus-visible{box-shadow:0 0 0 3px rgba(61,255,208,.35),0 14px 30px rgba(82,0,255,.14)}
+    .tour-start-button:hover,.tour-start-button:focus-visible{border-color:rgba(82,0,255,.45);background:#fff;color:#3700B3;box-shadow:0 14px 30px rgba(82,0,255,.14);transform:translateY(-1px)}
 
     .wrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;height:calc(100dvh - var(--header-height,64px));padding:12px;min-height:0}
     @media (max-width:1100px){.wrap{grid-template-columns:1fr;height:auto;min-height:calc(100dvh - var(--header-height,64px))}.panel{min-height:min(680px,calc(100dvh - var(--header-height,64px) - 24px))}}
@@ -100,8 +101,8 @@
     .hidden{display:none !important}
 
     .tour-overlay{position:fixed;inset:0;z-index:3500;pointer-events:none}
-    .tour-highlight{position:fixed;border:3px solid var(--brand-purple);border-radius:10px;background:rgba(82,0,255,.08);box-shadow:0 0 0 9999px rgba(18,15,28,.2),0 14px 40px rgba(82,0,255,.22);transition:left var(--motion-medium) var(--ease-standard),top var(--motion-medium) var(--ease-standard),width var(--motion-medium) var(--ease-standard),height var(--motion-medium) var(--ease-standard)}
-    .tour-callout{position:fixed;pointer-events:auto;border:1px solid rgba(82,0,255,.18);border-radius:8px;background:var(--card);color:var(--ink);padding:14px;box-shadow:0 18px 48px rgba(32,22,64,.18);transition:left var(--motion-medium) var(--ease-standard),top var(--motion-medium) var(--ease-standard)}
+    .tour-highlight{position:fixed;border:3px solid var(--brand-purple);border-radius:10px;background:rgba(82,0,255,.08);box-shadow:0 0 0 9999px rgba(18,15,28,.2),0 14px 40px rgba(82,0,255,.22);left:0;top:0;transition:transform var(--motion-medium) var(--ease-standard)}
+    .tour-callout{position:fixed;left:0;top:0;pointer-events:auto;border:1px solid rgba(82,0,255,.18);border-radius:12px;background:var(--card);color:var(--ink);padding:14px;box-shadow:0 18px 48px rgba(32,22,64,.18);transition:transform var(--motion-medium) var(--ease-standard)}
     .tour-callout h3{margin:0 0 6px;color:var(--brand-purple);font-size:18px;line-height:1.2}
     .tour-callout p{margin:0 0 12px;line-height:1.45}
     .tour-status{display:block;margin-bottom:12px;color:var(--muted);font-size:12px;font-weight:900}
@@ -339,9 +340,8 @@
     }
     .fab-help:hover{ transform:translateY(-1px); box-shadow:0 10px 24px rgba(82,0,255,.45); }
     .fab-help:active{ transform:translateY(0); }
-    .fab-help:focus-visible{ outline:3px solid var(--brand-aqua); outline-offset:2px; }
     .fab-help[disabled]{ opacity:.55; cursor:not-allowed; }
-    @media (prefers-reduced-motion: reduce){ .fab-help{ transition:none } .fab-help:hover{ transform:none } }
+    @media (prefers-reduced-motion: reduce){ .fab-help:hover{ transform:none } }
     @media print{ .fab-help{ display:none !important } }
 
     #btn-pdf{ background: var(--brand-purple); color:#fff; border-color: var(--brand-purple); }
@@ -589,16 +589,12 @@
   border-color: var(--brand-purple);
   background: var(--brand-softer, #f7f3ff);
   color: var(--brand-purple-dark, #3700b3);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 .tabs .tab.active:hover,
 .tabs .tab.active:focus-visible {
   background: var(--brand-purple);
   color: #ffffff;
-}
-.tabs .tab:focus-visible {
-  outline: 3px solid rgba(61, 255, 208, 0.6);
-  outline-offset: 2px;
 }
 
 .progress-chip{
@@ -635,7 +631,6 @@
     .btn:focus-visible{
       border-color:var(--brand-purple);
       box-shadow:0 0 0 3px #ece6fa;
-      outline:none;
     }
 
     @media (max-width:900px){
@@ -717,7 +712,7 @@
   box-shadow: 0 10px 22px rgba(82, 0, 255, 0.20);
 }
 .language-toggle button:focus-visible {
-  outline: 3px solid rgba(61, 255, 208, 0.75);
+  outline: 3px solid var(--focus-ring, #5200ff);
   outline-offset: 2px;
 }
 .header-actions .language-toggle,
@@ -1077,7 +1072,6 @@ body > header.topbar.learning-header {
   color: var(--platform-brand-dark);
   transform: translateY(-1px);
   box-shadow: 0 14px 30px rgba(82, 0, 255, 0.12);
-  outline: none;
 }
 
 .topbar.learning-header .toolbar > #btn-pdf:hover,
@@ -1285,17 +1279,13 @@ html.teacher-embed .topbar.learning-header .toolbar > button {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
-}
+/* Reduced motion: same timing, fades only. Movement is switched off in common/platform-motion.css. */
 </style>
+<link rel="stylesheet" href="common/platform-motion.css?v=20261129-1">
+<script defer src="common/platform-motion.js?v=20261129-1"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Spring naar hoofdinhoud</a>
   <header class="topbar learning-header">
     <div class="learning-nav-group">
       <div class="tabs exercise-progress" role="tablist" aria-label="Kies oefening">
@@ -1324,7 +1314,7 @@ html.teacher-embed .topbar.learning-header .toolbar > button {
     </div>
   </header>
 
-  <main class="wrap">
+  <main id="main" class="wrap" tabindex="-1">
 
     <section class="panel" aria-label="Editor">
       <h3>Editor <span id="blocks-info" class="cap">— 0/∞</span></h3>
@@ -2778,8 +2768,7 @@ if (randomDifficultyInput && randomDifficultyLabel) {
         const width = Math.min(window.innerWidth - left - 8, rect.width + margin * 2);
         const height = Math.min(window.innerHeight - top - 8, rect.height + margin * 2);
 
-        highlight.style.left = `${left}px`;
-        highlight.style.top = `${top}px`;
+        highlight.style.transform = `translate(${left}px, ${top}px)`;
         highlight.style.width = `${Math.max(56, width)}px`;
         highlight.style.height = `${Math.max(40, height)}px`;
 
@@ -2799,8 +2788,7 @@ if (randomDifficultyInput && randomDifficultyLabel) {
           calloutTop = Math.max(12, Math.min(top, window.innerHeight - measuredHeight - 12));
         }
 
-        callout.style.left = `${calloutLeft}px`;
-        callout.style.top = `${calloutTop}px`;
+        callout.style.transform = `translate(${calloutLeft}px, ${calloutTop}px)`;
       }
 
       function renderStep(){
@@ -5648,6 +5636,7 @@ document.addEventListener('DOMContentLoaded', () => {
   "Vorige": "Previous",
   "Volgende": "Next",
   "Overslaan": "Skip",
+  "Spring naar hoofdinhoud": "Skip to main content",
   "Klaar": "Done",
   "Hier wissel je tussen Maze met blokken, Maze in code, Turtle met blokken en Turtle in code.": "Here you switch between Maze with blocks, Maze in code, Turtle with blocks and Turtle in code.",
   "Bovenaan lees je telkens welke oefening actief is en waar je op moet letten.": "At the top you can always see which exercise is active and what to pay attention to.",

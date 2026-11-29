@@ -1,0 +1,54 @@
+/* Launch screen for every Blockly in de Klas page (see common/launch.js).
+ * Mark from the Blockly context: a green loop block opens and two blue action blocks snap into it,
+ * ending with a mint dot. Five shapes, 380–420 ms each, 130 ms apart. Transform and opacity only.
+ * Reduced motion keeps the timing and uses fades only.
+ * © 2026 Robbe Wulgaert · AI in de Klas */
+.aik-launch{
+  --aik-l-brand:#5200ff;--aik-l-brand-dark:#3700b3;--aik-l-mint:#3dffd0;
+  --aik-l-loop:#59b35a;--aik-l-action:#4c97ff;
+  --aik-l-ease-out:cubic-bezier(.22,1,.36,1);--aik-l-ease:cubic-bezier(.2,0,0,1);
+  position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:1.5rem;
+  color:#fff;background:radial-gradient(ellipse at 50% 33%,rgba(61,255,208,.16),transparent 64%),var(--aik-l-brand);
+  font-family:inherit;transition:opacity 240ms var(--aik-l-ease)
+}
+/* Keeps catching pointer presses while it fades, so the skipping press never lands on the page. */
+.aik-launch.is-leaving{opacity:0}
+/* Before the panel mounts: no flash of page content. Removed as soon as the panel is in place. */
+html.aik-launch-pending,html.aik-launch-pending body{background:#5200ff!important}
+html.aik-launch-pending body>*{visibility:hidden}
+html.is-launching{overflow:hidden}
+
+.aik-launch__content{display:grid;justify-items:center;gap:.5rem;text-align:center;max-width:36rem}
+.aik-launch__mark{position:relative;width:7rem;height:7rem;margin-bottom:.75rem;border:1px solid rgba(255,255,255,.28);border-radius:1.45rem;background:var(--aik-l-brand-dark)}
+.aik-launch__mark span{position:absolute;display:block;border-radius:5px}
+.aik-blk-top{left:15%;top:15%;width:62%;height:17%;background:var(--aik-l-loop);transform-origin:left center;animation:aik-l-grow-x 380ms 120ms var(--aik-l-ease-out) both}
+.aik-blk-spine{left:15%;top:22%;width:15%;height:58%;background:var(--aik-l-loop);border-radius:0 0 0 5px!important;transform-origin:top center;animation:aik-l-grow-y 380ms 250ms var(--aik-l-ease-out) both}
+.aik-blk-foot{left:15%;top:71%;width:34%;height:12%;background:var(--aik-l-loop);transform-origin:left center;animation:aik-l-grow-x 380ms 380ms var(--aik-l-ease-out) both}
+.aik-blk-a,.aik-blk-b{left:33%;width:52%;height:15%;background:var(--aik-l-action);box-shadow:inset 0 2px 0 rgba(255,255,255,.28)}
+.aik-blk-a{top:36%;animation:aik-l-snap 420ms 510ms cubic-bezier(.34,1.56,.64,1) both}
+.aik-blk-b{top:53%;animation:aik-l-snap 420ms 640ms cubic-bezier(.34,1.56,.64,1) both}
+.aik-blk-dot{right:9%;top:9%;width:.65rem;height:.65rem;border-radius:50%!important;background:var(--aik-l-mint);animation:aik-l-pop 400ms 770ms var(--aik-l-ease-out) both}
+.aik-launch__title,.aik-launch__caption{margin:0;animation:aik-l-rise 520ms 340ms var(--aik-l-ease-out) both}
+.aik-launch__title{font-size:clamp(1.85rem,6vw,2.6rem);font-weight:750;line-height:1.15;letter-spacing:-.01em}
+.aik-launch__caption{color:var(--aik-l-mint);font-size:1.125rem;font-weight:600;line-height:1.4;animation-delay:460ms}
+
+@keyframes aik-l-grow-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes aik-l-grow-y{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes aik-l-snap{from{opacity:0;transform:translateX(70%)}60%{opacity:1}to{opacity:1;transform:translateX(0)}}
+@keyframes aik-l-pop{0%{transform:scale(0);opacity:0}70%{transform:scale(1.28);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes aik-l-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes aik-l-fade{from{opacity:0}to{opacity:1}}
+
+/* Reduced motion: same timing, fades only. !important wins over page-wide reduced-motion rules. */
+@media (prefers-reduced-motion:reduce){
+  .aik-launch{transition:opacity 240ms var(--aik-l-ease)!important}
+  .aik-launch__mark span,.aik-launch__title,.aik-launch__caption{animation-name:aik-l-fade!important;animation-timing-function:var(--aik-l-ease-out)!important;animation-fill-mode:both!important;animation-iteration-count:1!important}
+  .aik-blk-top{animation-duration:380ms!important;animation-delay:120ms!important}
+  .aik-blk-spine{animation-duration:380ms!important;animation-delay:250ms!important}
+  .aik-blk-foot{animation-duration:380ms!important;animation-delay:380ms!important}
+  .aik-blk-a{animation-duration:420ms!important;animation-delay:510ms!important}
+  .aik-blk-b{animation-duration:420ms!important;animation-delay:640ms!important}
+  .aik-blk-dot{animation-duration:400ms!important;animation-delay:770ms!important}
+  .aik-launch__title{animation-duration:520ms!important;animation-delay:340ms!important}
+  .aik-launch__caption{animation-duration:520ms!important;animation-delay:460ms!important}
+}

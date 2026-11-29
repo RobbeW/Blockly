@@ -1,0 +1,53 @@
+/* Focus, skip link and motion patterns for the learning platform (platform.html).
+ * Patterns from brand_motion.md: sliding tab indicator, loading state on a mode switch, reveal.
+ * Loaded after the page's own styles. Reduced motion keeps the timing and uses fades only.
+ * © 2026 Robbe Wulgaert · AI in de Klas */
+:root{--focus-ring:#5200ff}
+html[data-theme="dark"]{--focus-ring:#3dffd0}
+
+/* One visible focus ring for every control outside the Blockly workspace (Blockly draws its own). */
+:is(a,button,input,select,textarea,summary,[tabindex]:not([tabindex="-1"]),[contenteditable="true"]):focus-visible:not(.injectionDiv *){outline:3px solid var(--focus-ring)!important;outline-offset:2px!important}
+
+.skip-link{position:absolute;left:-999px;top:12px;z-index:4000;border-radius:10px;background:var(--brand-purple,#5200ff);color:#fff;padding:10px 14px;font-weight:900;text-decoration:none}
+.skip-link:focus{left:12px}
+#main:focus{outline:none}
+
+/* Sliding marker behind the active exercise tab */
+.tabs.has-indicator{position:relative;isolation:isolate}
+.tabs.has-indicator .tab{position:relative;z-index:1}
+.tabs.has-indicator .tab.active,
+.tabs.has-indicator .tab.active:hover,
+.tabs.has-indicator .tab.active:focus-visible{background:transparent;border-color:transparent;box-shadow:none;transform:none}
+.tab-indicator{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:var(--brand-purple,#5200ff);box-shadow:0 0 0 3px #ece6fa;pointer-events:none;transform-origin:0 0;transition:transform var(--motion-medium,260ms) var(--ease-standard,cubic-bezier(.2,0,0,1))}
+
+/* Loading state over the already-rendered exercise when the mode changes. It never blocks input. */
+#main{position:relative}
+.pf-loader{position:absolute;inset:0;z-index:30;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;align-content:start;gap:12px;padding:12px;background:var(--bg,#f8f7f3);pointer-events:none}
+.pf-loader__line{grid-column:1/-1;display:flex;align-items:center;gap:.65rem;margin:0;padding:6px 4px;color:var(--muted,#625b70);font-weight:650}
+.pf-loader__dots{display:inline-flex;gap:4px}
+.pf-loader__dots i{width:7px;height:7px;border-radius:50%;background:var(--brand-purple,#5200ff);animation:pf-dot-pulse 900ms var(--ease-standard,ease) infinite}
+.pf-loader__dots i:nth-child(2){animation-delay:120ms}
+.pf-loader__dots i:nth-child(3){animation-delay:240ms}
+.pf-skeleton{position:relative;overflow:hidden;min-height:16rem;border-radius:16px;background:rgba(127,112,160,.14)}
+.pf-skeleton::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);animation:pf-shimmer 1200ms var(--ease-standard,ease) infinite}
+@media (max-width:1100px){.pf-loader{grid-template-columns:1fr}.pf-skeleton+.pf-skeleton{display:none}}
+
+/* Reveal after the loader */
+.pf-reveal>.panel{animation:pf-rise var(--motion-medium,260ms) var(--ease-out,ease-out) both}
+
+@keyframes pf-dot-pulse{0%,100%{transform:scale(.6);opacity:.52}50%{transform:scale(1);opacity:1}}
+@keyframes pf-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes pf-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pf-fade{from{opacity:0}to{opacity:1}}
+@keyframes pf-pulse{0%,100%{opacity:.6}50%{opacity:1}}
+
+/* Reduced motion: same timing, fades only. No hover lift, no sliding, no rising. */
+@media (prefers-reduced-motion:reduce){
+  :is(a,button,.btn,.brand-btn,.tab,.fab-help,.tour-start-button):is(:hover,:focus-visible,:active){transform:none!important}
+  .modal{animation-name:aiindeklas-fade-in!important}
+  .tour-highlight,.tour-callout{transition:opacity var(--motion-medium,260ms) var(--ease-standard,ease)!important}
+  .tab-indicator{transition:none!important}
+  .pf-loader__dots i{animation-name:pf-pulse!important}
+  .pf-skeleton::after{background:rgba(255,255,255,.25);animation-name:pf-pulse!important}
+  .pf-reveal>.panel{animation-name:pf-fade!important}
+}

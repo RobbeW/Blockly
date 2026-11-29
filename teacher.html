@@ -16,6 +16,8 @@
   <meta name="copyright" content="Copyright (c) 2026 Robbe Wulgaert">
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=20260903-2">
   <title>Bordboek · Blockly in de Klas</title>
+  <link rel="stylesheet" href="common/launch.css?v=20261129-launch3">
+  <script src="common/launch.js?v=20261129-launch3" data-caption-nl="Bordboek voor de klas"></script>
   <style>
     :root {
       color-scheme: light;
@@ -81,6 +83,7 @@
       transform: translateY(0);
     }
 
+    a:focus-visible,
     button:focus-visible,
     select:focus-visible,
     input:focus-visible,
@@ -536,19 +539,55 @@
 
     .tool-button .compact-label { display: none; }
 
+    /* Loading state over the syllabus page: status line with three dots, page-shaped shimmer. */
     .paper-loading {
       position: absolute;
       inset: 0;
       z-index: 4;
       display: grid;
       place-items: center;
+      overflow: hidden;
       color: var(--muted);
       background: white;
       font-size: 13px;
+      font-weight: 650;
       pointer-events: none;
     }
 
+    .paper-loading::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(236, 230, 247, .9), transparent);
+      animation: paper-shimmer 1200ms var(--ease-standard) infinite;
+    }
+
+    .paper-loading-line { position: relative; display: inline-flex; align-items: center; gap: .65rem; margin: 0; }
+    .paper-loading-dots { display: inline-flex; gap: 4px; }
+    .paper-loading-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); animation: paper-dot-pulse 900ms var(--ease-standard) infinite; }
+    .paper-loading-dots i:nth-child(2) { animation-delay: 120ms; }
+    .paper-loading-dots i:nth-child(3) { animation-delay: 240ms; }
+    .paper-loading.is-error::before,
+    .paper-loading.is-error .paper-loading-dots { display: none; }
     .paper-loading[hidden] { display: none; }
+
+    @keyframes paper-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+    @keyframes paper-dot-pulse { 0%, 100% { transform: scale(.6); opacity: .52; } 50% { transform: scale(1); opacity: 1; } }
+    @keyframes paper-pulse { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
+
+    .skip-link {
+      position: absolute;
+      left: -999px;
+      top: 12px;
+      z-index: 100;
+      border-radius: 10px;
+      background: var(--brand);
+      color: #fff;
+      padding: 10px 14px;
+      font-weight: 900;
+    }
+
+    .skip-link:focus { left: 12px; }
 
     .splitter {
       position: relative;
@@ -771,8 +810,13 @@
       .book-toolbar { padding-inline: 6px; }
     }
 
+    /* Reduced motion: same timing, fades only. */
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+      html { scroll-behavior: auto; }
+      button:hover:not([disabled]),
+      button:active:not([disabled]) { transform: none; }
+      .paper-loading::before { background: rgba(236, 230, 247, .45); animation-name: paper-pulse; }
+      .paper-loading-dots i { animation-name: paper-pulse; }
     }
 
     @media print {
@@ -783,6 +827,7 @@
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#workspace">Spring naar het bordboek</a>
   <div class="app">
     <header class="teacher-header" aria-label="Bediening van het bordboek">
       <div class="brand-lockup">
@@ -868,7 +913,7 @@
           <aside id="thumbnail-rail" class="thumbnail-rail" aria-label="Syllabuspagina’s"></aside>
           <div id="page-stage" class="page-stage">
             <div id="paper" class="paper">
-              <div id="paper-loading" class="paper-loading" aria-hidden="true">Syllabuspagina laden…</div>
+              <div id="paper-loading" class="paper-loading"><p class="paper-loading-line"><span class="paper-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="paper-loading-text" role="status">Syllabuspagina laden…</span></p></div>
               <canvas id="pdf-canvas" class="pdf-page-canvas" aria-label="Syllabuspagina 1: Voorblad"></canvas>
               <canvas id="ink-canvas" class="ink-canvas" aria-label="Schrijflaag boven de syllabus"></canvas>
               <div id="text-layer" class="text-layer" aria-label="Tekstlaag boven de syllabus"></div>
@@ -1282,9 +1327,12 @@
         toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 2800);
       }
 
-      function setPaperLoading(isLoading, message = 'Syllabuspagina laden…') {
-        paperLoading.textContent = message;
+      function setPaperLoading(isLoading, message = 'Syllabuspagina laden…', { error = false } = {}) {
+        $('paper-loading-text').textContent = message;
+        paperLoading.classList.toggle('is-error', error);
         paperLoading.hidden = !isLoading;
+        if (isLoading && !error) paper.setAttribute('aria-busy', 'true');
+        else paper.removeAttribute('aria-busy');
       }
 
       async function loadPdfDocument() {
@@ -1333,7 +1381,7 @@
           if (error?.name === 'RenderingCancelledException') return;
           console.error(error);
           if (sequence === pdfRenderSequence) {
-            setPaperLoading(true, `Pagina ${pageNumber} kon niet laden`);
+            setPaperLoading(true, `Pagina ${pageNumber} kon niet laden`, { error: true });
             console.warn(`Pagina ${pageNumber} kon niet laden.`);
           }
         } finally {
@@ -2167,7 +2215,8 @@
           else button.removeAttribute('aria-current');
         });
         const active = thumbnailRail.querySelector(`[data-page="${currentPage}"]`);
-        active?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        active?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
       }
 
       function fitPaper() {
@@ -3194,7 +3243,7 @@
           buildThumbnails();
         } catch (error) {
           console.error(error);
-          setPaperLoading(true, 'Syllabus kon niet worden geladen');
+          setPaperLoading(true, 'Syllabus kon niet worden geladen', { error: true });
           showToast('Controleer of het bordboek via de website wordt geopend.');
           return;
         }
