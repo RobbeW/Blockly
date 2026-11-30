@@ -1,6 +1,7 @@
 /* Generic exam app · builds on assessment/assessment.css and chapter-2/chapter2.css. © 2026 Robbe Wulgaert · AI in de Klas */
 .question-panel{max-width:1300px}
 .question-panel:focus{outline:none}
+.question-illustration{display:block;max-width:100%;height:auto;margin-bottom:14px;border:1px solid var(--border);border-radius:10px}
 .card + .card,.card + .maze-tabs,.maze-tabs + .card{margin-top:16px}
 h2.sub{font-size:19px}
 h2.sub small{font-weight:500;color:var(--muted);font-size:14px}

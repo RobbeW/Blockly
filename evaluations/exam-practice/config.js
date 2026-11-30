@@ -189,6 +189,8 @@ window.EXAM_CONFIG = {
           ] },
         { id: 'p16', type: 'open', title: 'Analyseer het programma: de oneindige lus', points: 3,
           prompt: 'Uit de Maze-toets. Pegman kijkt naar rechts in een rechte gang; het doel ligt vijf vakken verder. Analyseer dit programma zonder het uit te voeren.',
+          illustration: { src: 'assets/exam-practice-maze-corridor.png', width: 416, height: 166,
+            alt: 'Een rechte gang met zes vakken. Pegman staat links en kijkt naar rechts. Het doel ligt vijf vakken verder, helemaal rechts.' },
           code: 'while (notDone()) {\n  turnLeft();\n}',
           items: [
             { id: 'p16a', label: 'Wat gebeurt er wanneer de computer dit programma uitvoert?', points: 1, lines: 2, model: 'Pegman draait altijd maar links rond op zijn plaats. Hij bereikt het doel nooit: een oneindige lus.' },

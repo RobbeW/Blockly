@@ -142,7 +142,11 @@
 
   /* ---------- renderers ---------- */
   const R = {};
-  R.open = q => `<section class="card">${q.code ? codeBlock(q.code) : ''}${q.items.map(i => textarea(i.id, state.answers[i.id], `${i.label} (${fmt(i.points)} ${i.points === 1 ? 'punt' : 'punten'})`, { rows: i.lines + 1 })).join('')}</section>`;
+  R.open = q => {
+    const image = q.illustration;
+    const illustration = image ? `<img class="question-illustration" src="${esc(ROOT + image.src)}" alt="${esc(image.alt)}" width="${esc(image.width)}" height="${esc(image.height)}">` : '';
+    return `<section class="card">${illustration}${q.code ? codeBlock(q.code) : ''}${q.items.map(i => textarea(i.id, state.answers[i.id], `${i.label} (${fmt(i.points)} ${i.points === 1 ? 'punt' : 'punten'})`, { rows: i.lines + 1 })).join('')}</section>`;
+  };
   R.mixed = q => `<section class="card">${q.items.map(i => i.kind === 'ordering'
     ? `<h2 class="sub">${esc(i.label)} <small>(${fmt(i.points)} punt)</small></h2>${orderingTable(i.id, i.items, state.answers[i.id])}`
     : textarea(i.id, state.answers[i.id], `${i.label} (${fmt(i.points)} punt)`, { rows: (i.lines || 2) + 1 })).join('')}</section>`;
