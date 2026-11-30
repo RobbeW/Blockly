@@ -1,10 +1,4 @@
-/* Motion patterns for the learning platform (platform.html).
- *  - The marker behind the active exercise tab slides to the new tab (FLIP, transform only).
- *  - A mode switch shows a short loader with shimmer placeholders over the already-rendered
- *    exercise, then the panels fade and rise 8 px. The switch itself is not delayed and input
- *    is never blocked: the loader ignores pointer events.
- *  - Latest wins: a newer switch reuses the loader and restarts its time.
- * Reduced motion keeps the timing and uses fades only (see platform-motion.css).
+/* Motion for platform.html: sliding tab marker and a non-blocking loader + reveal on mode switch.
  * © 2026 Robbe Wulgaert · AI in de Klas */
 (() => {
   'use strict';

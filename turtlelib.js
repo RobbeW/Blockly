@@ -3,9 +3,6 @@
 */
 
 (function () {
-  // ──────────────────────────────────────────────────────────
-  // 0) Interne status
-  // ──────────────────────────────────────────────────────────
   const S = {
     ready: false,
     dpr: 1,
@@ -13,30 +10,24 @@
     cssH: 1000,
     // View: scherm = (originX + scale*x, originY - scale*y)
     view: { scale: 1, originX: 500, originY: 500 },
-    // Turtle staat
     t: {
-      x: 0,          // wereld-X
-      y: 0,          // wereld-Y
+      x: 0,
+      y: 0,
       deg: 0,        // 0 = oost, 90 = noord
       pen: true,
-      color: 'rgb(82,0,255)', // #5200FF
+      color: 'rgb(82,0,255)',
       width: 2,
       show: true
     },
     grid: { visible: false, step: 50 },
-    // Opgeslagen tekening
     segs: [],  // {x1,y1,x2,y2,color,width}
     texts: [], // {x,y,text,color,font}
-    // Canvas & contexten
-    img: null, // imagecanvas
-    can: null, // turtlecanvas
+    img: null,
+    can: null,
     ictx: null,
     tctx: null
   };
 
-  // ──────────────────────────────────────────────────────────
-  // 1) Helpers
-  // ──────────────────────────────────────────────────────────
   function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
   function toRad(deg){ return (deg * Math.PI) / 180; }
 
@@ -52,7 +43,6 @@
     S.cssW = S.img.clientWidth  || 1000;
     S.cssH = S.img.clientHeight || 1000;
 
-    // Fysieke pixels
     [S.img, S.can].forEach(c => {
       c.width  = Math.round(S.cssW * S.dpr);
       c.height = Math.round(S.cssH * S.dpr);
@@ -94,11 +84,9 @@
   function redrawAll(redrawGridToo=false) {
     if (!ensureInit()) return;
 
-    // Lijnen/tekst-canvas
     const ctx = S.tctx;
     ctx.clearRect(0, 0, S.cssW, S.cssH);
 
-    // Segments
     for (const s of S.segs) {
       const a = W2S(s.x1, s.y1);
       const b = W2S(s.x2, s.y2);
@@ -112,7 +100,6 @@
       ctx.stroke();
     }
 
-    // Teksten
     for (const t of S.texts) {
       const p = W2S(t.x, t.y);
       ctx.fillStyle = t.color || '#1A224C';
@@ -122,16 +109,14 @@
       ctx.fillText(t.text, p.x, p.y);
     }
 
-    // Turtle-pijl
     if (S.t.show) drawTurtle();
-    // Raster eventueel opnieuw
     if (redrawGridToo && S.grid.visible) drawGrid(S.grid.step);
   }
 
   function drawTurtle() {
     const ctx = S.tctx;
     const p = W2S(S.t.x, S.t.y);
-    const size = Math.max(8, 8 + S.t.width * 0.8); // pijlgrootte
+    const size = Math.max(8, 8 + S.t.width * 0.8);
 
     ctx.save();
     ctx.translate(p.x, p.y);
@@ -163,7 +148,6 @@
     const yMax = Math.ceil(w1.y / stepWorld) * stepWorld;
 
     ctx.lineWidth = 1;
-    // dun raster
     ctx.strokeStyle = 'rgba(26,34,76,0.08)';
 
     ctx.beginPath();
@@ -181,7 +165,6 @@
     }
     ctx.stroke();
 
-    // assen
     ctx.strokeStyle = 'rgba(26,34,76,0.25)';
     ctx.beginPath();
     const xAxisA = W2S(xMin, 0), xAxisB = W2S(xMax, 0);
@@ -219,9 +202,7 @@
     return { minX, maxX, minY, maxY };
   }
 
-  // ──────────────────────────────────────────────────────────
-  // 2) Publieke API — functies die Blockly aanroept
-  // ──────────────────────────────────────────────────────────
+  // Publieke API: functies die Blockly aanroept
 
   // Beweging
   window.moveForward = function (dist) {
@@ -298,16 +279,14 @@
     redrawAll(false);
   };
 
-  // Raster (overschrijft tekening — conform jouw UI-tekst)
+  // Raster tonen; wist de bestaande tekening
   window.showGrid = function (step) {
     if (!ensureInit()) return;
     S.grid.visible = true;
     S.grid.step = Math.max(5, Number(step)||50);
-    // Verwijder bestaande tekening (expliciet: overschrijft tekening)
     S.segs = [];
     S.texts = [];
     S.t.x = 0; S.t.y = 0; S.t.deg = 0;
-    // Teken raster
     drawGrid(S.grid.step);
     redrawAll(false);
   };
@@ -327,13 +306,12 @@
     if (!ensureInit()) return;
     const bb = getDrawingBBox(true);
     if (!bb) return;
-    const pad = 20; // pixels marge
+    const pad = 20;
     const w = Math.max(1, bb.maxX - bb.minX);
     const h = Math.max(1, bb.maxY - bb.minY);
     const scaleX = (S.cssW - 2*pad) / w;
     const scaleY = (S.cssH - 2*pad) / h;
     S.view.scale = Math.max(0.1, Math.min(scaleX, scaleY));
-    // Centeren
     const cx = (bb.minX + bb.maxX) / 2;
     const cy = (bb.minY + bb.maxY) / 2;
     S.view.originX = S.cssW / 2 - S.view.scale * cx;
@@ -364,13 +342,12 @@
     redrawAll(false); // grid blijft staan
   };
 
-  // Synchronous ask (fallback naar prompt); je HTML bevat ook een modal — dit blijft compatibel
+  // Synchrone ask via window.prompt
   window.ask = function (message, defaultValue='') {
-    // ↪ Wil je de modal gebruiken? Koppel hier eenvoudig aan je #ask-modal als je later async wilt.
     return window.prompt(String(message ?? 'Geef een waarde in:'), String(defaultValue ?? '')) ?? '';
   };
 
-  // Init bij DOM ready (veiligheid)
+  // Init bij DOM ready
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', ensureInit, { once: true });
   } else {

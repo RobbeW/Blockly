@@ -1,11 +1,5 @@
-/* Brand motion for the evaluation pages (Maze, Turtle, practice exam, digital exam).
- * Load after the app script. Needs no app changes: it watches the shared shell
- * (#gate, #question-nav, #question-panel).
- *  - The launch screen lives in common/launch.js (shared with the public pages).
- *  - Question change: three-dot loader with shimmer placeholders, then a fade-and-rise reveal.
- *    Re-renders of the same question (tabs, mode choice, typing) are left alone.
- *  - The marker behind the current question in the sidebar slides to the new question.
- * Reduced motion keeps the timing and uses fades only (see motion.css). A hidden tab skips motion.
+/* Brand motion for the evaluation pages: question loader and reveal, sliding question marker, skip link.
+ * Load after the app script; it only observes #gate, #question-nav and #question-panel.
  * © 2026 Robbe Wulgaert · AI in de Klas */
 (() => {
   'use strict';

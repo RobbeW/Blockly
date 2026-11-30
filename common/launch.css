@@ -1,7 +1,4 @@
-/* Launch screen for every Blockly in de Klas page (see common/launch.js).
- * Mark from the Blockly context: a green loop block opens and two blue action blocks snap into it,
- * ending with a mint dot. Five shapes, 380–420 ms each, 130 ms apart. Transform and opacity only.
- * Reduced motion keeps the timing and uses fades only.
+/* Launch screen (see common/launch.js): a loop block that two action blocks snap into.
  * © 2026 Robbe Wulgaert · AI in de Klas */
 .aik-launch{
   --aik-l-brand:#5200ff;--aik-l-brand-dark:#3700b3;--aik-l-mint:#3dffd0;

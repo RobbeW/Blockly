@@ -1652,7 +1652,7 @@ html.teacher-embed .topbar.learning-header .toolbar > button {
   <!-- PDF Export Modal -->
   <div id="pdf-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pdf-title">
     <div class="modal" style="max-width:740px">
-      <div class="modal-header">⤓ Exporteren naar PDF</div>
+      <div class="modal-header" id="pdf-title">⤓ Exporteren naar PDF</div>
       <div class="modal-body">
         <div class="field">
           <label for="modal-naam">Naam</label>
@@ -1691,7 +1691,6 @@ html.teacher-embed .topbar.learning-header .toolbar > button {
         .replace(/do\s*{/g, 'do{__lpCheck();');
     }
 
-    // CORS helper voor textures (probeer eerst same-origin)
     function isSameOrigin(url){
       try{
         const u = new URL(url, location.href);
@@ -1699,7 +1698,6 @@ html.teacher-embed .topbar.learning-header .toolbar > button {
       }catch(_){ return true; } // relatieve paden => als same-origin behandelen
     }
 
-    // Globale state voor export
     window.activeMode = 'maze1';
     window.lastRunCode = '';
 
@@ -1965,7 +1963,6 @@ html.teacher-embed .topbar.learning-header .toolbar > button {
     
     function detectLiteralInfiniteLoops(clean){
   const hints = [];
-  // for(;;) { ... }
   if (/\bfor\s*\(\s*;;\s*\)\s*{/.test(clean)) {
     hints.push({
       type:'infinite-loop',
@@ -1974,7 +1971,6 @@ html.teacher-embed .topbar.learning-header .toolbar > button {
       message:"Oneindige lus ‘for(;;){...}’. Voeg een conditie en update toe of gebruik een teller."
     });
   }
-  // while(true) { ... } of while(1) { ... }
   if (/\bwhile\s*\(\s*(?:true|1)\s*\)\s*{/.test(clean)) {
     hints.push({
       type:'infinite-loop',
@@ -3407,13 +3403,10 @@ resizeMazeCanvas();
       ]
     };
 
-    // Basis: aantal handgemaakte levels
 const BASE_TOTAL_LEVELS = (window.AIK_GENERATED?.maze?.levels?.length) || 10;
 
-// "Officieel" random level = level BASE_TOTAL_LEVELS + 1
 const RANDOM_LEVEL_INDEX = BASE_TOTAL_LEVELS + 1;
 
-// Totaal aantal levels in de dropdown (inclusief random)
 const TOTAL_LEVELS = RANDOM_LEVEL_INDEX;
 
 let level = FALLBACK;
@@ -3423,9 +3416,9 @@ let level = FALLBACK;
 // difficulty: 1 (klein) – 3 (groot)
 function difficultyToCells(diff){
   const d = Math.max(1, Math.min(3, diff|0));
-  if (d === 1) return 9;   // klein
-  if (d === 2) return 11;  // medium
-  return 13;               // groot
+  if (d === 1) return 9;
+  if (d === 2) return 11;
+  return 13;
 }
 
 function generateRandomMazeLevel(diff){
@@ -3786,9 +3779,9 @@ function loadLevel(idx, opts = {}){
       }
     }
 
-    // Maze acties met stap-teller om oneindige lussen te detecteren
+    // Elke maze-actie en -query telt als stap, zodat ook while(notDone())-lussen worden afgebroken.
 window.mazeMoveForward = function () {
-  _tick(); // elke verplaatsing telt als stap
+  _tick();
   const {dx,dy}=frontDelta(mazeState.dir);
   const nx=mazeState.x+dx, ny=mazeState.y+dy;
   if (isOpen(nx,ny)) {
@@ -3808,37 +3801,36 @@ window.mazeMoveForward = function () {
 };
 
 window.mazeTurnLeft  = function(){
-  _tick(); // draaien telt ook als stap
+  _tick();
   mazeState.dir = (mazeState.dir+1)%4;
   tweenTurn('L');
   pushFrame();
 };
 
 window.mazeTurnRight = function(){
-  _tick(); // idem
+  _tick();
   mazeState.dir = (mazeState.dir+3)%4;
   tweenTurn('R');
   pushFrame();
 };
 
-// Maze-queries tellen nu óók stappen, zodat while(notDone())-lussen afgebroken worden
 window.mazePathAhead = function(){
-  _tick(); // check naar voren telt als stap
+  _tick();
   const {dx,dy}=frontDelta(mazeState.dir);
   return isOpen(mazeState.x+dx, mazeState.y+dy);
 };
 window.mazePathLeft  = function(){
-  _tick(); // check links
+  _tick();
   const {dx,dy}=leftDelta(mazeState.dir);
   return isOpen(mazeState.x+dx, mazeState.y+dy);
 };
 window.mazePathRight = function(){
-  _tick(); // check rechts
+  _tick();
   const {dx,dy}=rightDelta(mazeState.dir);
   return isOpen(mazeState.x+dx, mazeState.y+dy);
 };
 window.mazeAtGoal    = function(){
-  _tick(); // ook doel-check telt, voor lussen die alleen notDone()/atGoal gebruiken
+  _tick();
   return level.grid[mazeState.y][mazeState.x]==='G';
 };
 
@@ -3851,9 +3843,7 @@ window.isPathLeft   = window.mazePathLeft;
 window.isPathRight  = window.mazePathRight;
 window.atGoal       = window.mazeAtGoal;
 
-// notDone gebruikt nu de teller via mazeAtGoal()
 window.notDone = function(){
-  // Let op: mazeAtGoal() roept _tick() al aan
   return !window.mazeAtGoal();
 };
 
@@ -4063,7 +4053,6 @@ window.notDone = function(){
     minRecall: 0.97,
     minPrecision: 0.80
   }
-  // Later kan je hier andere levels toevoegen indien nodig
 };
     function getTurtleCheckParams(level) {
   const base = TURTLE_CHECK;
@@ -4075,6 +4064,10 @@ window.notDone = function(){
   };
 }
     let STROKES = [];
+    let TEXTS = [];
+    // Weergave van het Turtle-canvas: wereldpunt (cx, cy) in het midden, ingezoomd met scale.
+    // Alleen voor het scherm; de controle tekent altijd op ware grootte.
+    const TVIEW = { scale: 1, cx: 0, cy: 0 };
     const TURTLE_STARTS = [
       {x:0, y:0, ang:90}, {x:0, y:0, ang:108}, {x:0, y:0, ang:0},
       {x:0, y:0, ang:0}, {x:0, y:0, ang:0}, {x:0, y:0, ang:0},
@@ -4119,6 +4112,7 @@ window.notDone = function(){
         c.setTransform(dpr,0,0,dpr,0,0);
       });
       redrawTurtleBackground();
+      redrawDrawLayer();
       drawCursorOnly();
     }
     window.addEventListener('resize', resizeTurtleCanvas);
@@ -4129,33 +4123,37 @@ window.notDone = function(){
       ctx.clearRect(0,0,canvas.width,canvas.height);
       ctx.restore();
     }
-    function clearDrawLayer(){ clearLayer(ctxDraw, drawCanvas); STROKES = []; }
+    function clearDrawLayer(){ clearLayer(ctxDraw, drawCanvas); STROKES = []; TEXTS = []; }
     function clearCursorLayer(){ clearLayer(ctxCur, curCanvas); }
 
     function worldToCanvas(x,y){
       const rect = bgCanvas.getBoundingClientRect();
-      const cx = rect.width/2, cy = rect.height/2;
-      return { X: cx + x, Y: cy - y };
+      return {
+        X: rect.width/2  + (x - TVIEW.cx) * TVIEW.scale,
+        Y: rect.height/2 - (y - TVIEW.cy) * TVIEW.scale
+      };
     }
 
     function drawGrid(cell){
       clearLayer(ctxBG, bgCanvas);
       const rect = bgCanvas.getBoundingClientRect();
       const w = rect.width, h = rect.height;
+      let step = cell * TVIEW.scale;
+      while (step < 10) step *= 2;
+      const o = worldToCanvas(0, 0);
 
       ctxBG.save();
       ctxBG.strokeStyle = 'rgba(26,34,76,0.08)';
       ctxBG.lineWidth = 1;
-      for (let x = 0; x <= w; x += cell){
+      for (let x = ((o.X % step) + step) % step; x <= w; x += step){
         ctxBG.beginPath(); ctxBG.moveTo(x,0); ctxBG.lineTo(x,h); ctxBG.stroke();
       }
-      for (let y = 0; y <= h; y += cell){
-        ctxBG.beginPath(); ctxBG.moveTo(0,y); ctxBG.lineTo(0,y); ctxBG.stroke();
+      for (let y = ((o.Y % step) + step) % step; y <= h; y += step){
         ctxBG.beginPath(); ctxBG.moveTo(0,y); ctxBG.lineTo(w,y); ctxBG.stroke();
       }
       ctxBG.strokeStyle = 'rgba(82,0,255,0.25)';
-      ctxBG.beginPath(); ctxBG.moveTo(0,h/2); ctxBG.lineTo(w,h/2); ctxBG.stroke();
-      ctxBG.beginPath(); ctxBG.moveTo(w/2,0); ctxBG.lineTo(w/2,h); ctxBG.stroke();
+      ctxBG.beginPath(); ctxBG.moveTo(0,o.Y); ctxBG.lineTo(w,o.Y); ctxBG.stroke();
+      ctxBG.beginPath(); ctxBG.moveTo(o.X,0); ctxBG.lineTo(o.X,h); ctxBG.stroke();
       ctxBG.restore();
     }
 
@@ -4165,8 +4163,7 @@ window.notDone = function(){
       ctxBG.strokeStyle = '#0f172a';
       ctxBG.lineWidth = 3;
 
-      const rect = bgCanvas.getBoundingClientRect();
-      const wc = (x,y)=>({ X: rect.width/2 + x, Y: rect.height/2 - y });
+      const wc = worldToCanvas;
 
       const tmp = {x:0,y:0,a:0};
       const mv = (d)=>{
@@ -4257,22 +4254,24 @@ window.notDone = function(){
       ctxCur.restore();
     }
 
-    function strokeTo(x2,y2){
-      const x1 = TURTLE.x, y1 = TURTLE.y;
-      const {X:x1c, Y:y1c} = worldToCanvas(x1, y1);
-      const {X:x2c, Y:y2c} = worldToCanvas(x2, y2);
+    function paintStroke(st){
+      const a = worldToCanvas(st.x1, st.y1), b = worldToCanvas(st.x2, st.y2);
       ctxDraw.save();
       ctxDraw.lineCap = 'round';
       ctxDraw.lineJoin = 'round';
-      ctxDraw.strokeStyle = TURTLE.color;
-      ctxDraw.lineWidth = TURTLE.width;
+      ctxDraw.strokeStyle = st.color;
+      ctxDraw.lineWidth = st.width;
       ctxDraw.beginPath();
-      ctxDraw.moveTo(x1c, y1c);
-      ctxDraw.lineTo(x2c, y2c);
+      ctxDraw.moveTo(a.X, a.Y);
+      ctxDraw.lineTo(b.X, b.Y);
       ctxDraw.stroke();
       ctxDraw.restore();
+    }
 
-      STROKES.push({ x1, y1, x2, y2, width: TURTLE.width, color: TURTLE.color });
+    function strokeTo(x2,y2){
+      const st = { x1: TURTLE.x, y1: TURTLE.y, x2, y2, width: TURTLE.width, color: TURTLE.color };
+      STROKES.push(st);
+      paintStroke(st);
     }
 
     // Turtle-kern met _tick() zodat ook daar het staplimiet geldt
@@ -4300,17 +4299,57 @@ window.notDone = function(){
       TURTLE.minY = Math.min(TURTLE.minY, y); TURTLE.maxY = Math.max(TURTLE.maxY, y);
       drawCursorOnly();
     }
-    function turtleText(txt){
-      _tick();
-      const {X,Y} = worldToCanvas(TURTLE.x, TURTLE.y);
+    function paintText(t){
+      const {X,Y} = worldToCanvas(t.x, t.y);
       ctxDraw.save();
       ctxDraw.translate(X,Y);
-      ctxDraw.rotate((-TURTLE.ang) * Math.PI/180);
-      ctxDraw.fillStyle = TURTLE.color;
+      ctxDraw.rotate((-t.ang) * Math.PI/180);
+      ctxDraw.fillStyle = t.color;
       ctxDraw.font = '16px Arial';
-      ctxDraw.fillText(String(txt), 0, 0);
+      ctxDraw.fillText(t.text, 0, 0);
       ctxDraw.restore();
+    }
+    function turtleText(txt){
+      _tick();
+      const t = { x: TURTLE.x, y: TURTLE.y, ang: TURTLE.ang, color: TURTLE.color, text: String(txt) };
+      TEXTS.push(t);
+      paintText(t);
       drawCursorOnly();
+    }
+
+    function redrawDrawLayer(){
+      clearLayer(ctxDraw, drawCanvas);
+      STROKES.forEach(paintStroke);
+      TEXTS.forEach(paintText);
+    }
+    function redrawTurtleView(){
+      redrawTurtleBackground();
+      redrawDrawLayer();
+      drawCursorOnly();
+    }
+    function resetTurtleView(){
+      TVIEW.scale = 1; TVIEW.cx = 0; TVIEW.cy = 0;
+    }
+
+    // Zoomt uit (nooit in) en centreert zodat de hele tekening en de turtle zichtbaar zijn.
+    function fitTurtleView(){
+      const rect = bgCanvas.getBoundingClientRect();
+      const pad = 24;
+      const xs = [TURTLE.x], ys = [TURTLE.y];
+      for (const st of STROKES){ xs.push(st.x1, st.x2); ys.push(st.y1, st.y2); }
+      for (const t of TEXTS){ xs.push(t.x); ys.push(t.y); }
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      const halfW = rect.width/2 - pad, halfH = rect.height/2 - pad;
+      resetTurtleView();
+      const fitsAsIs = minX >= -halfW && maxX <= halfW && minY >= -halfH && maxY <= halfH;
+      if (!fitsAsIs){
+        const scale = Math.min(2*halfW / Math.max(1, maxX - minX), 2*halfH / Math.max(1, maxY - minY));
+        TVIEW.scale = Math.max(0.02, Math.min(1, scale));
+        TVIEW.cx = (minX + maxX) / 2;
+        TVIEW.cy = (minY + maxY) / 2;
+      }
+      redrawTurtleView();
     }
 
     function drawExpectedTo(ctx, W, H, level, lineW){
@@ -4381,18 +4420,14 @@ window.notDone = function(){
     }
 
     function checkTurtleSolution() {
-  // Lees de gekozen Turtle-oefening uit.
   const level = parseInt(turtleLevelSel.value || '1', 10);
 
-  // Haal controleparameters op (globale defaults + eventuele level override)
   const { checkLineW, minRecall, minPrecision } = getTurtleCheckParams(level);
 
-  // Bepaal de canvasafmetingen
   const rect = bgCanvas.getBoundingClientRect();
   const W = Math.max(1, Math.floor(rect.width));
   const H = Math.max(1, Math.floor(rect.height));
 
-  // Maak tijdelijke canvassen aan voor vergelijking
   const expC = document.createElement('canvas'); 
   expC.width = W; 
   expC.height = H;
@@ -4404,11 +4439,9 @@ window.notDone = function(){
   const exp = expC.getContext('2d', { willReadFrequently: true });
   const stu = stuC.getContext('2d', { willReadFrequently: true });
 
-  // Teken de verwachte vorm (solution contour) en de studententekening
   drawExpectedTo(exp, W, H, level, checkLineW);
   renderStrokesTo(stu, W, H, checkLineW);
 
-  // Lees de pixeldatasets
   const expData = exp.getImageData(0, 0, W, H).data;
   const stuData = stu.getImageData(0, 0, W, H).data;
 
@@ -4425,12 +4458,10 @@ window.notDone = function(){
     if (e && s) I++;
   }
 
-  // Recall, precision en IoU berekenen
   const recall = E ? (I / E) : 0;
   const precision = S ? (I / S) : 0;
   const iou = (E + S - I) ? (I / (E + S - I)) : 0;
 
-  // Slagen of falen op basis van thresholds
   const pass = (recall >= minRecall) && (precision >= minPrecision);
 
   return { pass, recall, precision, iou };
@@ -4531,6 +4562,7 @@ window.setPenColour = function(r,g,b){
 };
     window.goTo = function(x,y){ if (!isMazeMode()) return enqueueStep(()=> turtleGoTo(+x||0,+y||0)); };
     window.writeText = function(t){ if (!isMazeMode()) return enqueueStep(()=> turtleText(t)); };
+    window.fitToDrawing = function(){ if (!isMazeMode()) return enqueueStep(fitTurtleView); };
     window.showTurtle = function(){ if (!isMazeMode()) return enqueueStep(()=> { TURTLE.show=true; drawCursorOnly(); }); };
     window.hideTurtle = function(){ if (!isMazeMode()) return enqueueStep(()=> { TURTLE.show=false; drawCursorOnly(); }); };
 
@@ -4675,10 +4707,11 @@ window.setPenColour = function(r,g,b){
       });
     });
 
-    $('fit-turtle').addEventListener('click', ()=> { /* optioneel later invullen */ });
+    $('fit-turtle').addEventListener('click', fitTurtleView);
 
     turtleLevelSel.addEventListener('change', ()=>{
       saveWorkForKey(lastExerciseKey);
+      resetTurtleView();
       redrawTurtleBackground();
       turtleReset();
       restoreWorkForCurrentExercise();
@@ -5424,13 +5457,11 @@ window.setPenColour = function(r,g,b){
   })();
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Verdediging: als ExportPDF nog niet geladen is, doe niets
   if (!window.ExportPDF || typeof window.ExportPDF.init !== 'function') {
     console.warn('ExportPDF.init niet beschikbaar op DOMContentLoaded');
     return;
   }
 
-  // Hulpfunctie: haal veilig een level-nummer op
   function getLevel(selectId) {
     const el = document.getElementById(selectId);
     if (!el) return 1;
@@ -5439,7 +5470,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function getExerciseLabel() {
-    const mode = window.activeMode; // verwacht: 'maze1', 'maze2', 'turtle_blocks', 'turtle_cli'
+    const mode = window.activeMode;
     let chapter = 'Oefening';
     let level   = 1;
 
@@ -5454,14 +5485,13 @@ document.addEventListener('DOMContentLoaded', () => {
         break;
       case 'turtle_blocks':
         chapter = 'Turtle (Blokken)';
-        level   = getLevel('turtle-level');   // zorg dat dit id echt bestaat
+        level   = getLevel('turtle-level');
         break;
       case 'turtle_cli':
         chapter = 'Turtle (Code)';
-        level   = getLevel('turtle-level');   // idem: zelfde dropdown voor beide Turtle-modes
+        level   = getLevel('turtle-level');
         break;
       default:
-        // fallback blijft 'Oefening — Level 1'
         break;
     }
 
@@ -5485,23 +5515,6 @@ document.addEventListener('DOMContentLoaded', () => {
   </script>
 
   <button id="fab-help" class="fab-help" aria-label="Toon formularium" aria-pressed="false">?</button>
-
-  <!-- Oud overlay-sjabloon (nu ongebruikt, maar laten staan voor compatibiliteit) -->
-  <div id="pdf-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pdf-title">
-    <div class="modal">
-      <div class="modal-header">⤓ <span id="pdf-title">Exporteren naar PDF</span></div>
-      <div class="modal-body">
-        <div id="pdf-what" class="pill">Dit exporteert: …</div>
-        <label for="pdf-name" style="font-weight:700;margin-top:6px;">Naam (optioneel)</label>
-        <input id="pdf-name" class="btn" style="width:100%;" placeholder="Voornaam Naam" />
-        <div class="cap">De export bevat automatisch de juiste onderdelen per modus.</div>
-      </div>
-      <div class="modal-actions">
-        <button class="btn" id="pdf-cancel">Annuleren</button>
-        <button class="btn primary" id="pdf-create">Maak PDF</button>
-      </div>
-    </div>
-  </div>
 
   <section id="print-sheet" aria-hidden="true">
     <div class="print-wrap" id="print-wrap"></div>

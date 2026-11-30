@@ -1,6 +1,4 @@
-/* Focus, skip link and motion patterns for the learning platform (platform.html).
- * Patterns from brand_motion.md: sliding tab indicator, loading state on a mode switch, reveal.
- * Loaded after the page's own styles. Reduced motion keeps the timing and uses fades only.
+/* Focus ring, skip link and motion for platform.html (see platform-motion.js). Load after the page styles.
  * © 2026 Robbe Wulgaert · AI in de Klas */
 :root{--focus-ring:#5200ff}
 html[data-theme="dark"]{--focus-ring:#3dffd0}

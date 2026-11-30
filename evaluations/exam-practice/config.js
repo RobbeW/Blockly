@@ -6,7 +6,7 @@
 window.EXAM_CONFIG = {
   id: 'oefenexamen-kerst-2026',
   version: 'OEFEN',
-  revision: '20261129-7',
+  revision: '20261130-1',
   mode: 'practice',
   startPassword: 'blockly', // the SEB quit password belongs only in the .seb configuration
   seb: true,
@@ -42,13 +42,11 @@ window.EXAM_CONFIG = {
           ] },
         { id: 'p4', type: 'mixed', title: 'Debuggen', points: 3,
           items: [
-            { id: 'p4a', kind: 'open', label: 'Waarom spreken we van een "bug" als een programma een fout bevat?', points: 1, lines: 2,
+            { id: 'p4a', kind: 'open', label: 'Waarom spreken we van een "bug" als een programma een fout bevat?', points: 2, lines: 3,
               model: 'In 1947 vond het team van Grace Hopper een echte mot vast in een computer die daardoor fout werkte. Ze haalden het insect eruit: de computer "debuggen". Sindsdien heet een fout een bug.' },
             { id: 'p4b', kind: 'ordering', label: 'Zet de stappen van het debuggen in de juiste volgorde.', points: 1,
               items: ['Ik test opnieuw.', 'Ik pas één ding aan.', 'Ik test mijn oplossing.', 'Ik voorspel wat er zal gebeuren.', 'Ik zoek de eerste fout.', 'Ik vergelijk mijn resultaat met mijn voorspelling.'],
               answer: [6, 5, 2, 1, 4, 3] },
-            { id: 'p4c', kind: 'open', label: '"Debuggen is enkel iets voor wie fouten maakt." Klopt die uitspraak? Leg uit.', points: 1, lines: 2,
-              model: 'Nee. Debuggen hoort bij programmeren: ook goede programmeurs voorspellen, testen, vergelijken en verbeteren hun code.' },
           ] },
         { id: 'p5', type: 'checklist', title: 'Abstractie bij een Turtle-tekening', points: 1,
           prompt: 'Je wil de turtle een huisje laten tekenen. Kruis enkel de informatie aan die belangrijk is voor je algoritme (abstractie).',
