@@ -1,7 +1,7 @@
 /* Launch screen for every Blockly in de Klas page.
  * Load as a plain script in <head>, after <title> and common/launch.css:
- *   <script src="common/launch.js" data-caption-nl="…" data-caption-en="…"></script>
- * data-lang="auto" follows ?lang= and the saved site language; without captions the document title is used.
+ *   <script src="common/launch.js"></script>
+ * Shows the mark and the project name (no subtitle). data-lang="auto" follows ?lang= and the saved site language.
  * Shown once per tab session, skippable by any input, and never delays the page underneath.
  * © 2026 Robbe Wulgaert · AI in de Klas */
 (() => {
@@ -29,7 +29,6 @@
     return /^en/i.test(html.lang || '') ? 'en' : 'nl';
   };
   const lang = language();
-  const fixedCaption = lang === 'en' ? data.captionEn : data.captionNl;
   const loadingText = lang === 'en' ? 'is loading' : 'wordt geladen';
   const projectName = lang === 'en' ? 'Blockly in the Classroom' : 'Blockly in de Klas';
 
@@ -41,15 +40,9 @@
   const mark = el('div', 'aik-launch__mark'); mark.setAttribute('aria-hidden', 'true');
   ['top', 'spine', 'foot', 'a', 'b', 'dot'].forEach(part => mark.append(el('span', 'aik-blk-' + part)));
   const title = el('p', 'aik-launch__title', projectName);
-  const caption = el('p', 'aik-launch__caption');
-  const setCaption = text => {
-    text = (text || '').replace(/\s+/g, ' ').trim();
-    caption.textContent = text; caption.hidden = !text;
-    root.setAttribute('aria-label', (text || projectName) + ' ' + loadingText);
-  };
-  setCaption(fixedCaption || document.title);
+  root.setAttribute('aria-label', projectName + ' ' + loadingText);
   const content = el('div', 'aik-launch__content');
-  content.append(mark, title, caption);
+  content.append(mark, title);
   root.setAttribute('role', 'status');
   root.append(content);
 
